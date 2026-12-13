@@ -1,0 +1,43 @@
+{
+  "window": 28,
+  "fecha_corte": "2025-01-01",
+  "arquitectura": "GRU",
+  "config": "GRU_B",
+  "hist_mean": 5448.019378971101,
+  "hist_std": 351.77876440955015,
+  "y_mean": 5452.35243902439,
+  "y_std": 349.17101074768783,
+  "exog_mean": [
+    12.042539454806317,
+    2.0505738880918223,
+    0.03299856527977044,
+    -0.001528818923608801,
+    -0.0007665220012707225,
+    -0.0046914950054750834,
+    -0.014736453203807181
+  ],
+  "exog_std": [
+    2.153014537793407,
+    4.25629456565443,
+    0.1786327516701454,
+    0.7075055957530169,
+    0.7067056722107826,
+    0.7133024150932055,
+    0.7006857294420848
+  ],
+  "exog_order": [
+    "temp_c",
+    "lluvia_mm",
+    "feriado",
+    "dow_sin",
+    "dow_cos",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "criterio_corte": "demanda < 0.70 * mediana causal de los 7 días anteriores",
+  "semilla_modelo_representativo": 22,
+  "rmse_validacion_modelo_representativo": 141.77980699618334,
+  "mae_validacion_modelo_representativo": 111.95584106445312,
+  "rmse_medio_configuracion": 141.01894065652343,
+  "rmse_std_configuracion": 2.1079892920482695
+}

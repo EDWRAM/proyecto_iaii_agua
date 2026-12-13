@@ -1,0 +1,47 @@
+PASO SIGUIENTE — VERSIONADO Y ROLLBACK
+
+1) Copia `preparar_versionado.py` a:
+   C:\laragon\www\proyecto_iaii_agua
+
+2) En VS Code, desde:
+   PS C:\laragon\www\proyecto_iaii_agua>
+
+   ejecuta:
+   python preparar_versionado.py
+
+3) Debe crear:
+   registro.json
+   servicio/modelo_v0.9.keras
+   servicio/modelo_v0.9.sha256
+   servicio/modelo_v1.0.keras
+   servicio/modelo_v1.0.sha256
+
+4) Reconstruye Docker para incluir ambas versiones:
+   docker build -t iaii-agua:final .
+
+5) Ejecutar versión actual v1.0:
+   docker run --rm -p 8000:8000 ^
+     -e MODEL_PATH=/app/servicio/modelo_v1.0.keras ^
+     -e MODEL_SHA_PATH=/app/servicio/modelo_v1.0.sha256 ^
+     -e MODEL_VERSION=v1.0 ^
+     iaii-agua:final
+
+   En PowerShell es más fácil usar una sola línea:
+   docker run --rm -p 8000:8000 -e MODEL_PATH=/app/servicio/modelo_v1.0.keras -e MODEL_SHA_PATH=/app/servicio/modelo_v1.0.sha256 -e MODEL_VERSION=v1.0 iaii-agua:final
+
+6) Verificar:
+   http://127.0.0.1:8000/salud
+
+   Debe mostrar modelo v1.0.
+
+7) Detener con Ctrl+C.
+
+8) DEMOSTRAR ROLLBACK:
+   docker run --rm -p 8000:8000 -e MODEL_PATH=/app/servicio/modelo_v0.9.keras -e MODEL_SHA_PATH=/app/servicio/modelo_v0.9.sha256 -e MODEL_VERSION=v0.9 iaii-agua:final
+
+9) Abrir otra vez:
+   http://127.0.0.1:8000/salud
+
+   Ahora debe mostrar modelo v0.9.
+
+Eso demuestra el rollback sin modificar el código de la API.

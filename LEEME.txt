@@ -1,0 +1,27 @@
+# API local — IA II
+
+Copia estos archivos a la raíz de `proyecto_iaii_agua`.
+
+Tu carpeta debe quedar:
+
+proyecto_iaii_agua/
+├── servicio/
+│   ├── servicio.py
+│   ├── modelo_final.keras            <- ya generado por el notebook
+│   ├── preprocesamiento.json         <- ya generado por el notebook
+│   └── modelo_final.sha256           <- se crea automáticamente
+├── generar_sha256.py
+├── iniciar_api.bat
+├── requirements.txt
+├── autoverificar_contrato.py
+└── demanda_sectorA_2021_2025.csv
+
+## Ejecutar
+
+1. Ejecuta `generar_sha256.py`.
+2. Inicia:
+   `uvicorn servicio.servicio:app --host 127.0.0.1 --port 8000`
+3. Prueba:
+   `http://127.0.0.1:8000/salud`
+4. En otra terminal:
+   `python autoverificar_contrato.py --url http://127.0.0.1:8000 --datos demanda_sectorA_2021_2025.csv`

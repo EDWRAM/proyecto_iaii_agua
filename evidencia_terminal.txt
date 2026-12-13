@@ -1,0 +1,30 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261209193007
+Nombre de usuario: LAPTOP-GFSGGT9E\RETAMOZO
+Usuario RunAs: LAPTOP-GFSGGT9E\RETAMOZO
+Nombre de la configuración: 
+Máquina: LAPTOP-GFSGGT9E (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Program Files\Microsoft VS Code\2d0b7506a3\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Id. de proceso: 37504
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+La transcripción ha comenzado. El archivo de salida es evidencia_terminal.txt
+]633;D;0]633;A]633;P;Cwd=C:\x5claragon\x5cwww\x5cproyecto_iaii_aguaPS C:\laragon\www\proyecto_iaii_agua> ]633;B
+PS>python autoverificar_contrato.py --url http://127.0.0.1:8000 --datos demanda_sectorA_2021_2025.csv
+
+]633;D;0]633;A]633;P;Cwd=C:\x5claragon\x5cwww\x5cproyecto_iaii_aguaPS C:\laragon\www\proyecto_iaii_agua> ]633;B
+PS>type artefactos\resumen_redes.csv
+arquitectura,config,units,learning_rate,batch,RMSE_media,RMSE_std,MAE_media,MAE_std,semillas
+GRU,GRU_B,64,0.0005,32,141.01894065652343,2.1079892920482695,111.97704823811848,1.9729973177190991,3
+MLP,MLP_B,128,0.0005,32,141.05444049117898,2.140440233496154,112.74083455403645,2.1741564867199745,3
+GRU,GRU_A,32,0.001,32,141.09671319506398,2.7956298283724164,111.84544118245442,1.819837657418086,3
+MLP,MLP_A,64,0.001,32,141.44779160652467,3.2034184991582837,113.10866800944011,3.0862332246528132,3
+]633;D;0]633;A]633;P;Cwd=C:\x5claragon\x5cwww\x5cproyecto_iaii_aguaPS C:\laragon\www\proyecto_iaii_agua> ]633;B

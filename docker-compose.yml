@@ -1,0 +1,23 @@
+services:
+  aquaforecast:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: iaii-agua:final
+    container_name: aquaforecast_el_tambo
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      MODEL_PATH: "${MODEL_PATH:-/app/servicio/modelo_v1.0.keras}"
+      PREPROCESS_PATH: "${PREPROCESS_PATH:-/app/servicio/preprocesamiento.json}"
+      MODEL_SHA_PATH: "${MODEL_SHA_PATH:-/app/servicio/modelo_v1.0.sha256}"
+      MODEL_VERSION: "${MODEL_VERSION:-v1.0}"
+      # Opcional: si defines GEMINI_API_KEY, AquaBot redacta con Gemini usando los datos reales del modelo GRU
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/salud', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s

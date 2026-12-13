@@ -1,0 +1,45 @@
+{
+  "version_activa": "v1.0",
+  "modelos": [
+    {
+      "version": "v0.9",
+      "fecha": "2026-12-09",
+      "estado": "anterior",
+      "arquitectura": "GRU",
+      "configuracion": "GRU_B",
+      "semilla": 11,
+      "parametros": {
+        "units": 64,
+        "learning_rate": 0.0005,
+        "batch": 32,
+        "epocas_ejecutadas": 62
+      },
+      "metricas_validacion": {
+        "RMSE": 138.63615120838793,
+        "MAE": 110.01473999023438
+      },
+      "archivo": "servicio/modelo_v0.9.keras",
+      "sha256": "3f76aed48060eac7440846abc4d15bbb8df90bc85996fbece0e1d4b9375fc4f1"
+    },
+    {
+      "version": "v1.0",
+      "fecha": "2026-12-09",
+      "estado": "activa",
+      "arquitectura": "GRU",
+      "configuracion": "GRU_B",
+      "semilla": 22,
+      "parametros": {
+        "units": 64,
+        "learning_rate": 0.0005,
+        "batch": 32,
+        "epocas_ejecutadas": 60
+      },
+      "metricas_validacion": {
+        "RMSE": 141.77980699618334,
+        "MAE": 111.95584106445312
+      },
+      "archivo": "servicio/modelo_v1.0.keras",
+      "sha256": "d4da024459bdbb6feba47f50622e308b29f14c9381699b7bed55e7804873f21c"
+    }
+  ]
+}

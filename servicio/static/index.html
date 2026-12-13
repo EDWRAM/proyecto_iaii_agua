@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaForecast · Pronóstico Inteligente de Agua — El Tambo (UPLA IA II)</title>
+  <meta name="description" content="Dashboard ciudadano y operativo de pronóstico diario de demanda de agua potable para el Sector A - El Tambo (Huancayo) impulsado por red neuronal GRU." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Barra superior -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="10" fill="url(#aquaGrad)" />
+            <path d="M18 7C18 7 10.5 16.2 10.5 21.5C10.5 25.64 13.86 29 18 29C22.14 29 25.5 25.64 25.5 21.5C25.5 16.2 18 7 18 7Z" fill="white" fill-opacity="0.95"/>
+            <path d="M14.5 21.8C14.5 23.7 16.1 25.3 18 25.3" stroke="#0284C7" stroke-width="2" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="aquaGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0284C7" />
+                <stop offset="1" stop-color="#06B6D4" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">AquaForecast <span class="brand-tag">El Tambo</span></h1>
+          <p class="brand-sub">Sector A · Huancayo · Servicio IA II (UPLA)</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Secciones del panel">
+        <button class="nav-tab active" data-tab="panel" role="tab" aria-selected="true">Panel Ciudadano</button>
+        <button class="nav-tab" data-tab="simulador" role="tab" aria-selected="false">Simulador</button>
+        <button class="nav-tab" data-tab="semana" role="tab" aria-selected="false">Plan 7 Días & Lote</button>
+        <button class="nav-tab" data-tab="mlops" role="tab" aria-selected="false">Modelos & MLOps</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="live-status-pill" title="Estado verificado desde GET /salud">
+          <span class="status-dot"></span>
+          <span id="live-status-text">Conectando...</span>
+        </div>
+        <a href="/docs" target="_blank" rel="noopener" class="btn-ghost btn-sm" title="Abrir documentación OpenAPI">API Docs</a>
+        <button class="btn-icon" id="theme-toggle" title="Cambiar modo claro/oscuro" aria-label="Cambiar tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: PANEL CIUDADANO Y OPERATIVO ==================== -->
+    <section id="tab-panel" class="tab-panel active">
+      <!-- Hero Forecast Banner -->
+      <div class="hero-card">
+        <div class="hero-main">
+          <div class="hero-eyebrow">
+            <span class="badge badge-primary" id="hero-fecha-badge">Pronóstico próximo día</span>
+            <span class="badge" id="hero-alerta-badge">Cargando...</span>
+          </div>
+          <div class="hero-metric-row">
+            <div class="hero-value" id="hero-demanda">--</div>
+            <div class="hero-unit">
+              <span>m³/día</span>
+              <small id="hero-rango">Rango ±RMSE: --</small>
+            </div>
+          </div>
+          <p class="hero-summary" id="hero-resumen">
+            Calculando el pronóstico diario con la red neuronal GRU verificada por SHA-256...
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary" id="btn-go-simulador">Simular otro clima o fecha</button>
+            <button class="btn-secondary" id="btn-open-aquabot">Preguntar a AquaBot</button>
+            <button class="btn-ghost" id="btn-go-semana">Planificar 7 días</button>
+          </div>
+        </div>
+
+        <div class="hero-side">
+          <div class="mini-stat-grid">
+            <div class="mini-stat">
+              <span class="mini-label">Familias equivalentes</span>
+              <strong id="hero-familias">--</strong>
+              <small>~800 L / familia al día</small>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">Tanques de 1,100 L</span>
+              <strong id="hero-tanques">--</strong>
+              <small id="hero-piscinas">-- piscinas olímpicas</small>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">Reserva sugerida (+15%)</span>
+              <strong id="hero-reserva">--</strong>
+              <small id="hero-bombeo">Bombeo: -- h/día</small>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">Variación vs 7 días</span>
+              <strong id="hero-delta">--</strong>
+              <small id="hero-latencia">Inferencia: -- ms</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-icon kpi-blue">💧</div>
+          <div class="kpi-body">
+            <span class="kpi-label">Promedio Histórico (5 años)</span>
+            <h3 class="kpi-val" id="kpi-prom-hist">--</h3>
+            <p class="kpi-sub" id="kpi-rango-hist">2021–2025 · Sector A</p>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-icon kpi-amber">🌡️</div>
+          <div class="kpi-body">
+            <span class="kpi-label">Escenario Climático Actual</span>
+            <h3 class="kpi-val" id="kpi-clima">--</h3>
+            <p class="kpi-sub" id="kpi-clima-sub">Lluvia y calendario del día</p>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-icon kpi-red">⚠️</div>
+          <div class="kpi-body">
+            <span class="kpi-label">Calidad de Datos (Causal)</span>
+            <h3 class="kpi-val" id="kpi-calidad">--</h3>
+            <p class="kpi-sub">Cortes y huecos depurados sin fuga</p>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-icon kpi-green">🛡️</div>
+          <div class="kpi-body">
+            <span class="kpi-label">Modelo Activo Verificado</span>
+            <h3 class="kpi-val" id="kpi-modelo">--</h3>
+            <p class="kpi-sub" id="kpi-sha">SHA-256 verificado al arrancar</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Gráfico Histórico + Panel Ciudadano -->
+      <div class="grid-main-side">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Evolución de Demanda de Agua y Pronóstico</h2>
+              <p class="card-sub">Serie real del Sector A (El Tambo) con detección causal de cortes (&lt;70 % mediana 7d) y pronóstico GRU</p>
+            </div>
+            <div class="segmented" id="range-selector">
+              <button class="seg-btn" data-days="30">30d</button>
+              <button class="seg-btn active" data-days="90">90d</button>
+              <button class="seg-btn" data-days="365">1 año</button>
+              <button class="seg-btn" data-days="1826">5 años</button>
+            </div>
+          </div>
+          <div class="chart-box chart-lg">
+            <canvas id="chart-historico"></canvas>
+          </div>
+          <div class="chart-legend-note">
+            <span><i class="dot dot-blue"></i> Demanda limpia</span>
+            <span><i class="dot dot-red"></i> Corte de servicio detectado</span>
+            <span><i class="dot dot-cyan"></i> Pronóstico GRU</span>
+          </div>
+        </article>
+
+        <article class="card guidance-card">
+          <div class="card-header">
+            <div>
+              <h2>Guía para tu Hogar y Operación</h2>
+              <p class="card-sub">Interpretación clara en lenguaje cotidiano</p>
+            </div>
+          </div>
+
+          <div class="guidance-block">
+            <h4>¿Qué factores mueven el consumo hoy?</h4>
+            <ul class="clean-list" id="lista-factores"></ul>
+          </div>
+
+          <div class="guidance-block">
+            <h4>Recomendación Operativa (Reservorio y Bombeo)</h4>
+            <p class="op-box" id="texto-operacion">--</p>
+          </div>
+
+          <div class="guidance-block">
+            <h4>Consejos prácticos para ahorrar agua</h4>
+            <ul class="tips-list" id="lista-consejos"></ul>
+          </div>
+
+          <div class="disclaimer-box" id="aviso-sintetico">
+            Los datos son sintéticos (curso IA II · UPLA). No reemplazan avisos oficiales de cortes imprevistos.
+          </div>
+        </article>
+      </div>
+
+      <!-- Patrones Semanal y Mensual -->
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>¿Qué días de la semana se consume más agua?</h2>
+              <p class="card-sub">Promedio histórico diario sin cortes (2021–2025)</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-semanal"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Estacionalidad Mensual vs. Lluvia</h2>
+              <p class="card-sub">Relación entre demanda promedio (m³) y precipitación media (mm)</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-mensual"></canvas>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SIMULADOR INTERACTIVO ==================== -->
+    <section id="tab-simulador" class="tab-panel">
+      <div class="section-intro">
+        <h2>Simulador Interactivo "¿Qué pasa si...?"</h2>
+        <p>Ajusta fecha, temperatura, lluvia y feriado para consultar en tiempo real el endpoint de predicción con la red neuronal GRU.</p>
+      </div>
+
+      <div class="grid-sim">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>Parámetros del Día a Pronosticar</h3>
+              <p class="card-sub">Escenarios rápidos o configuración personalizada</p>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-preset="calor">☀️ Calor seco (18°C, 0 mm)</button>
+            <button type="button" class="preset-btn" data-preset="lluvia">🌧️ Lluvia sierra (9°C, 16 mm)</button>
+            <button type="button" class="preset-btn" data-preset="feriado">🎉 Feriado / Semana Santa</button>
+            <button type="button" class="preset-btn" data-preset="reciente">🔄 Último escenario real</button>
+          </div>
+
+          <form id="sim-form" class="sim-form">
+            <div class="form-row">
+              <label for="sim-fecha">Fecha objetivo</label>
+              <input type="date" id="sim-fecha" required />
+            </div>
+
+            <div class="form-row">
+              <div class="label-between">
+                <label for="sim-temp">Temperatura media (°C)</label>
+                <span class="range-badge" id="sim-temp-val">12.0 °C</span>
+              </div>
+              <input type="range" id="sim-temp" min="4" max="22" step="0.1" value="12.0" />
+              <div class="range-ticks"><span>4°C (Frío)</span><span>12°C (Típico)</span><span>22°C (Calor)</span></div>
+            </div>
+
+            <div class="form-row">
+              <div class="label-between">
+                <label for="sim-lluvia">Lluvia prevista (mm)</label>
+                <span class="range-badge" id="sim-lluvia-val">0.0 mm</span>
+              </div>
+              <input type="range" id="sim-lluvia" min="0" max="35" step="0.5" value="0.0" />
+              <div class="range-ticks"><span>0 mm (Seco)</span><span>10 mm (Moderada)</span><span>35 mm (Fuerte)</span></div>
+            </div>
+
+            <div class="form-row">
+              <label>Tipo de día</label>
+              <div class="toggle-group">
+                <label class="radio-pill">
+                  <input type="radio" name="sim-feriado" value="0" checked />
+                  <span>Día laborable (0)</span>
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="sim-feriado" value="1" />
+                  <span>Feriado / Semana Santa (1)</span>
+                </label>
+              </div>
+            </div>
+
+            <details class="advanced-box">
+              <summary>Ver / editar historial de 28 días (m³)</summary>
+              <p class="small-muted">Valores separados por coma (exactamente 28 números positivos). Por defecto se cargan los últimos 28 días limpios del Sector A.</p>
+              <textarea id="sim-historial" rows="3"></textarea>
+            </details>
+
+            <button type="submit" class="btn-primary btn-block" id="btn-run-sim">
+              Calcular Pronóstico con Red GRU
+            </button>
+          </form>
+        </article>
+
+        <div class="sim-results-col">
+          <article class="card sim-result-hero">
+            <div class="result-top">
+              <div>
+                <span class="kpi-label">Resultado de Inferencia en Vivo</span>
+                <div class="result-number" id="sim-out-demanda">-- m³</div>
+                <p class="card-sub" id="sim-out-rango">Rango estimado (±RMSE): --</p>
+              </div>
+              <div class="result-badges">
+                <span class="badge" id="sim-out-alerta">--</span>
+                <span class="badge badge-neutral" id="sim-out-latencia">-- ms</span>
+              </div>
+            </div>
+
+            <div class="sim-equivalents">
+              <div><span>Familias</span><strong id="sim-out-familias">--</strong></div>
+              <div><span>Tanques 1,100 L</span><strong id="sim-out-tanques">--</strong></div>
+              <div><span>Reserva (+15%)</span><strong id="sim-out-reserva">--</strong></div>
+              <div><span>Bombeo</span><strong id="sim-out-bombeo">--</strong></div>
+            </div>
+
+            <p class="sim-msg" id="sim-out-resumen">Ajusta los controles o presiona "Calcular Pronóstico" para ver el resultado.</p>
+
+            <div class="chart-box chart-sm">
+              <canvas id="chart-sim-compare"></canvas>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>Inspección JSON (Contrato <code>POST /predecir</code>)</h3>
+                <p class="card-sub">Payload real enviado y respuesta exacta del servicio</p>
+              </div>
+              <button class="btn-ghost btn-sm" id="btn-copy-json">Copiar JSON</button>
+            </div>
+            <pre class="code-box" id="sim-json-preview">{}</pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PLAN 7 DÍAS Y LOTE ==================== -->
+    <section id="tab-semana" class="tab-panel">
+      <div class="section-intro">
+        <h2>Planificación Semanal (7 días) y Evaluación por Lote</h2>
+        <p>Programa el bombeo y nivel de reservorios para la próxima semana, exporta reportes operativos en CSV o prueba directamente <code>POST /predecir_lote</code>.</p>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h3>Escenario de los Próximos 7 Días (Editable)</h3>
+            <p class="card-sub">Modifica temperatura, lluvia o feriados por día y recalcula con la red GRU</p>
+          </div>
+          <div class="header-btns">
+            <button class="btn-primary" id="btn-calc-semana">Calcular Plan 7 Días</button>
+            <button class="btn-secondary" id="btn-export-csv">Descargar CSV</button>
+            <button class="btn-ghost" id="btn-print-report">Imprimir Reporte</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="tabla-semana">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Día</th>
+                <th>Temp (°C)</th>
+                <th>Lluvia (mm)</th>
+                <th>Feriado</th>
+                <th>Demanda Pronosticada</th>
+                <th>Reserva (+15%)</th>
+                <th>Bombeo</th>
+                <th>Nivel</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-semana-body"></tbody>
+          </table>
+        </div>
+
+        <div class="week-summary-bar" id="week-summary-bar">
+          <div><span>Volumen Total 7 días</span><strong id="wk-total">--</strong></div>
+          <div><span>Promedio Diario</span><strong id="wk-prom">--</strong></div>
+          <div><span>Día Pico Esperado</span><strong id="wk-pico">--</strong></div>
+          <div><span>Tiempo de Cálculo</span><strong id="wk-lat">--</strong></div>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="chart-semana"></canvas>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h3>Prueba en Vivo de <code>POST /predecir_lote</code> (1–256 casos)</h3>
+            <p class="card-sub">Envía casos reales del histórico directamente al endpoint oficial del contrato</p>
+          </div>
+          <div class="header-btns">
+            <button class="btn-secondary btn-sm batch-run-btn" data-n="10">Probar 10 casos</button>
+            <button class="btn-secondary btn-sm batch-run-btn" data-n="45">Probar 45 casos</button>
+            <button class="btn-primary btn-sm batch-run-btn" data-n="90">Probar 90 casos (como verificador)</button>
+          </div>
+        </div>
+        <div id="batch-result-box" class="batch-result-box">
+          Haz clic en cualquiera de los botones para ejecutar una petición real a <code>POST /predecir_lote</code> y medir latencia y resultados.
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TAB 4: MODELOS, SEGURIDAD Y MLOPS ==================== -->
+    <section id="tab-mlops" class="tab-panel">
+      <div class="section-intro">
+        <h2>Transparencia del Modelo, Seguridad SHA-256 y MLOps</h2>
+        <p>Evidencia experimental verificable (validación temporal 2025, 3 semillas por configuración), registro de versiones y comprobación en vivo del contrato API.</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>Comparación de Modelos (Validación Temporal)</h3>
+              <p class="card-sub">RMSE y MAE en m³/día (menor es mejor) · media de 3 semillas en redes neuronales</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-modelos"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3>Autoverificación Rápida en Vivo</h3>
+              <p class="card-sub">Comprueba salud, contrato 422, consistencia lote vs individual y latencia p95 &lt; 500 ms</p>
+            </div>
+            <button class="btn-primary btn-sm" id="btn-run-verify">Ejecutar Verificación</button>
+          </div>
+          <div id="verify-output" class="verify-list">
+            <p class="small-muted">Presiona "Ejecutar Verificación" para auditar el contenedor activo en tiempo real.</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Registro de Versiones y Rollback -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h3>Registro de Versiones (<code>registro.json</code>) y Rollback en Docker</h3>
+            <p class="card-sub">Cada artefacto cuenta con huella SHA-256 verificada antes de cargar el modelo</p>
+          </div>
+        </div>
+        <div class="registry-grid" id="registry-cards"></div>
+        <div class="rollback-box">
+          <h4>Comandos exactos de Rollback sin modificar código</h4>
+          <pre class="code-box" id="rollback-cmds"># Activar v1.0 (producción):
+docker run --rm -p 8000:8000 -e MODEL_PATH=/app/servicio/modelo_v1.0.keras -e MODEL_SHA_PATH=/app/servicio/modelo_v1.0.sha256 -e MODEL_VERSION=v1.0 iaii-agua:final
+
+# Rollback inmediato a v0.9:
+docker run --rm -p 8000:8000 -e MODEL_PATH=/app/servicio/modelo_v0.9.keras -e MODEL_SHA_PATH=/app/servicio/modelo_v0.9.sha256 -e MODEL_VERSION=v0.9 iaii-agua:final</pre>
+        </div>
+      </article>
+
+      <!-- Tabla de 12 corridas por semilla -->
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h3>Detalle Experimental por Semilla (12 corridas registradas)</h3>
+            <p class="card-sub">Exploración de hiperparámetros (unidades y learning rate) con 3 semillas por arquitectura</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Arquitectura</th>
+                <th>Config</th>
+                <th>Unidades</th>
+                <th>Learning Rate</th>
+                <th>Semilla</th>
+                <th>Épocas</th>
+                <th>RMSE (m³)</th>
+                <th>MAE (m³)</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-semillas-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>AquaForecast El Tambo</strong> · Proyecto Final Inteligencia Artificial II (UPLA 2026-II) · Modelo GRU en producción con Docker &amp; verificación SHA-256 · Datos sintéticos con fines académicos.</p>
+  </footer>
+
+  <!-- Widget flotante AquaBot (inyectado/controlado por chatbot.js) -->
+  <div id="aquabot-root"></div>
+
+  <script src="/static/dashboard.js"></script>
+  <script src="/static/chatbot.js"></script>
+</body>
+</html>
