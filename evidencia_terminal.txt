@@ -1,30 +1,108 @@
-﻿**********************
-Inicio de la transcripción de Windows PowerShell
-Hora de inicio: 20261209193007
-Nombre de usuario: LAPTOP-GFSGGT9E\RETAMOZO
-Usuario RunAs: LAPTOP-GFSGGT9E\RETAMOZO
-Nombre de la configuración: 
-Máquina: LAPTOP-GFSGGT9E (Microsoft Windows NT 10.0.26300.0)
-Aplicación host: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Program Files\Microsoft VS Code\2d0b7506a3\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
-Id. de proceso: 37504
-PSVersion: 5.1.26100.10248
-PSEdition: Desktop
-PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
-BuildVersion: 10.0.26100.10248
-CLRVersion: 4.0.30319.42000
-WSManStackVersion: 3.0
-PSRemotingProtocolVersion: 2.3
-SerializationVersion: 1.1.0.1
-**********************
-La transcripción ha comenzado. El archivo de salida es evidencia_terminal.txt
-]633;D;0]633;A]633;P;Cwd=C:\x5claragon\x5cwww\x5cproyecto_iaii_aguaPS C:\laragon\www\proyecto_iaii_agua> ]633;B
-PS>python autoverificar_contrato.py --url http://127.0.0.1:8000 --datos demanda_sectorA_2021_2025.csv
+﻿=== 1. DOCKER BUILD ===
+docker : #0 building with "desktop-linux" instance using docker driver
+En línea: 3 Carácter: 6
++ $b = docker build -t iaii-agua:final . 2>&1 | Out-String;
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (#0 building wit...g docker driver:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
 
-]633;D;0]633;A]633;P;Cwd=C:\x5claragon\x5cwww\x5cproyecto_iaii_aguaPS C:\laragon\www\proyecto_iaii_agua> ]633;B
-PS>type artefactos\resumen_redes.csv
-arquitectura,config,units,learning_rate,batch,RMSE_media,RMSE_std,MAE_media,MAE_std,semillas
-GRU,GRU_B,64,0.0005,32,141.01894065652343,2.1079892920482695,111.97704823811848,1.9729973177190991,3
-MLP,MLP_B,128,0.0005,32,141.05444049117898,2.140440233496154,112.74083455403645,2.1741564867199745,3
-GRU,GRU_A,32,0.001,32,141.09671319506398,2.7956298283724164,111.84544118245442,1.819837657418086,3
-MLP,MLP_A,64,0.001,32,141.44779160652467,3.2034184991582837,113.10866800944011,3.0862332246528132,3
-]633;D;0]633;A]633;P;Cwd=C:\x5claragon\x5cwww\x5cproyecto_iaii_aguaPS C:\laragon\www\proyecto_iaii_agua> ]633;B
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 574B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.13-slim
+#2 DONE 1.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 187B 0.0s done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 2.50kB done
+#4 DONE 0.0s
+
+#5 [1/6] FROM 
+docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#5 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 
+0.0s done
+#5 DONE 0.0s
+
+#6 [3/6] COPY requirements.txt .
+#6 CACHED
+
+#7 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [5/6] RUN useradd -m appuser
+#9 CACHED
+
+#10 [6/6] COPY . .
+#10 DONE 0.0s
+
+#11 exporting to image
+#11 exporting layers 0.1s done
+#11 exporting manifest sha256:f31c6fdb6d19db5055abd85a8e5b1bd0069eb394080341daeee3164141b22346 0.0s done
+#11 exporting config sha256:19f60198cbff33f12dba0e94f09602866d95d636a7886f8cf02f983b3356779b 0.0s done
+#11 exporting attestation manifest sha256:5847a249d377866754fa2e805caca7cd3a5bff3ae5a96410612a4b6ba00bdb4a 0.0s done
+#11 exporting manifest list sha256:646803bf7794fc4a5645c20f18731a2042b2fd2cae19ac6c234b065be821b0e8 0.0s done
+#11 naming to docker.io/library/iaii-agua:final done
+#11 unpacking to docker.io/library/iaii-agua:final 0.0s done
+#11 DONE 0.3s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/6ghrne5uygmy5ciq9jpo4s0k3
+
+=== 2. DOCKER RUN v1.0 + /salud + AUTOVERIFICADOR (15/15) ===
+GET /salud (v1.0): {"estado":"ok","modelo":"v1.0"}
+Usuario contenedor: appuser
+comprobación ok            detalle
+                                   GET /salud → 200  ✔                   
+POST /predecir válido → 200 con demanda_m3 y modelo  ✔         código 200
+                            POST cuerpo vacío → 422  ✔                   
+                      historial de 27 valores → 422  ✔                   
+                              fecha imposible → 422  ✔                   
+                              lluvia negativa → 422  ✔                   
+                                  feriado = 7 → 422  ✔                   
+                             ruta inexistente → 404  ✔                   
+                                GET /predecir → 405  ✔                   
+                            GET /openapi.json → 200  ✔                   
+                                   lote vacío → 422  ✔                   
+                            lote de 257 casos → 422  ✔                   
+                       p95 < 500 ms (30 peticiones)  ✔       p95 = 110 ms
+POST /predecir_lote con 90 casos → 200 y n coincide  ✔         código 200
+            lote consistente con /predecir (≤ 1 m³)  ✔ dif. máx. 0.000 m³
+
+Comprobaciones superadas: 15/15
+Línea base (persistencia): {'RMSE': 236.0, 'MAE': 188.0} | estacional 7 d: {'RMSE': 245.9, 'MAE': 195.3}
+GRUPO: {'RMSE': 126.24, 'MAE': 103.254, 'MAPE_%': 1.868} | RMSE / mejor línea base = 0.535
+
+=== 3. ROLLBACK v0.9 (sin tocar codigo) + AUTOVERIFICADOR (15/15) ===
+GET /salud (v0.9): {"estado":"ok","modelo":"v0.9"}
+comprobación ok            detalle
+                                   GET /salud → 200  ✔                   
+POST /predecir válido → 200 con demanda_m3 y modelo  ✔         código 200
+                            POST cuerpo vacío → 422  ✔                   
+                      historial de 27 valores → 422  ✔                   
+                              fecha imposible → 422  ✔                   
+                              lluvia negativa → 422  ✔                   
+                                  feriado = 7 → 422  ✔                   
+                             ruta inexistente → 404  ✔                   
+                                GET /predecir → 405  ✔                   
+                            GET /openapi.json → 200  ✔                   
+                                   lote vacío → 422  ✔                   
+                            lote de 257 casos → 422  ✔                   
+                       p95 < 500 ms (30 peticiones)  ✔       p95 = 122 ms
+POST /predecir_lote con 90 casos → 200 y n coincide  ✔         código 200
+            lote consistente con /predecir (≤ 1 m³)  ✔ dif. máx. 0.000 m³
+
+Comprobaciones superadas: 15/15
+Línea base (persistencia): {'RMSE': 236.0, 'MAE': 188.0} | estacional 7 d: {'RMSE': 245.9, 'MAE': 195.3}
+GRUPO: {'RMSE': 121.029, 'MAE': 99.063, 'MAPE_%': 1.798} | RMSE / mejor línea base = 0.513
+
+=== 4. PRUEBA DE INTEGRIDAD SHA-256 (HUELLA ALTERADA -> BLOQUEO) ===
+ExitCode: 1
+raise RuntimeError(
+RuntimeError: La huella SHA-256 del modelo NO coincide. Se cancela la carga por seguridad.
